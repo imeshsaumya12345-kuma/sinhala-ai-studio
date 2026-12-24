@@ -1,0 +1,154 @@
+﻿<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sinhala AI Studio</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#7c3aed" />
+  <script type="text/javascript" src="https://www.payhere.lk/lib/payhere.js"></script>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #09090b; color: #f4f4f5; }
+    .container { max-width: 460px; margin: 0 auto; padding: 16px; }
+    .card { background: #18181b; border: 1px solid #27272a; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .credits { display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; }
+    button { width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 10px; }
+    .btn-primary { background: #7c3aed; color: white; }
+    .btn-ad { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; }
+    .btn-buy { background: #10b981; color: #052e16; }
+    input, textarea, select { width: 100%; box-sizing: border-box; background: #09090b; color: white; border: 1px solid #3f3f46; border-radius: 10px; padding: 10px; margin-top: 8px; }
+    #installBtn { display: none; background: #2563eb; color: white; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✨ Sinhala AI Studio</h2>
+    <button id="installBtn">📲 Install App to Phone</button>
+
+    <div class="card">
+      <div class="credits">
+        <span>📷 Free Photo: <span id="freePhoto">2</span></span>
+        <span>🎬 Free Video: <span id="freeVideo">1</span></span>
+        <span>💎 Extra: <span id="extraCredits">0</span></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>1. Upload Photo:</label>
+      <input type="file" id="photoInput" accept="image/*" />
+      <label style="display:block; margin-top:10px;">2. සිංහල දෙබස / Prompt:</label>
+      <textarea id="promptInput" rows="3" placeholder="උදා: මචං අද හවසට හම්බවෙමුද?"></textarea>
+      <select id="voiceStyle">
+        <option value="male">Male Voice (පිරිමි හඬ)</option>
+        <option value="female">Female Voice (ගැහැණු හඬ)</option>
+        <option value="funny">Funny / Dramatic (හිනා යන)</option>
+      </select>
+      <button class="btn-primary" onclick="generateMedia('photo')">Generate AI Photo</button>
+      <button class="btn-primary" onclick="generateMedia('video')">Generate Sinhala AI Video</button>
+    </div>
+
+    <div class="card">
+      <h3>Get More Credits</h3>
+      <button class="btn-ad" onclick="watchRewardedAd()">📺 Watch Ad (+1 Credit)</button>
+      <button class="btn-buy" onclick="buyWithPayHere(5, 200)">💳 Buy 5 Credits — Rs. 200</button>
+      <button class="btn-buy" onclick="buyWithPayHere(15, 500)">💳 Buy 15 Credits — Rs. 500</button>
+    </div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      PAYHERE_MERCHANT_ID: "YOUR_PAYHERE_MERCHANT_ID",
+      PAYHERE_SANDBOX: true,
+      BACKEND_API_URL: "https://your-backend-server.com/api",
+      RETURN_URL: window.location.href,
+      CANCEL_URL: window.location.href
+    };
+
+    let freePhoto = 2, freeVideo = 1, extraCredits = 0;
+
+    function updateUI() {
+      document.getElementById("freePhoto").innerText = freePhoto;
+      document.getElementById("freeVideo").innerText = freeVideo;
+      document.getElementById("extraCredits").innerText = extraCredits;
+    }
+
+    function generateMedia(type) {
+      if (type === "photo") {
+        if (freePhoto > 0) freePhoto--;
+        else if (extraCredits > 0) extraCredits--;
+        else return alert("Free photo credits ඉවරයි! Ad එකක් බලන්න හෝ Credit ගන්න.");
+        alert("AI Photo එක හදනවා... (Backend API connect කළාම result එක එනවා)");
+      } else {
+        if (freeVideo > 0) freeVideo--;
+        else if (extraCredits > 0) extraCredits--;
+        else return alert("Free video credits ඉවරයි! Ad එකක් බලන්න හෝ Credit ගන්න.");
+        alert("සිංහල AI Video එක හදනවා... (Backend API connect කළාම result එක එනවා)");
+      }
+      updateUI();
+    }
+
+    function watchRewardedAd() {
+      alert("Ad එක ප්ලේ වෙනවා... (තත්පර 3කින් +1 Credit ලැබෙනවා)");
+      setTimeout(() => {
+        extraCredits += 1;
+        updateUI();
+        alert("+1 Credit ලැබුණා!");
+      }, 3000);
+    }
+
+    function buyWithPayHere(credits, amountLKR) {
+      if (CONFIG.PAYHERE_MERCHANT_ID === "YOUR_PAYHERE_MERCHANT_ID") {
+        alert("මුලින්ම PayHere account එකක් හදලා Merchant ID එක code එකට දාන්න.");
+        return;
+      }
+
+      const payment = {
+        sandbox: CONFIG.PAYHERE_SANDBOX,
+        merchant_id: CONFIG.PAYHERE_MERCHANT_ID,
+        return_url: CONFIG.RETURN_URL,
+        cancel_url: CONFIG.CANCEL_URL,
+        notify_url: `${CONFIG.BACKEND_API_URL}/payhere-notify`,
+        order_id: "ORDER_" + Date.now(),
+        items: `${credits} Sinhala AI Credits`,
+        amount: amountLKR.toFixed(2),
+        currency: "LKR",
+        hash: "GENERATED_FROM_YOUR_BACKEND",
+        first_name: "Customer",
+        last_name: "User",
+        email: "customer@example.com",
+        phone: "0770000000",
+        address: "Colombo",
+        city: "Colombo",
+        country: "Sri Lanka"
+      };
+
+      payhere.onCompleted = function () {
+        extraCredits += credits;
+        updateUI();
+        alert(`Payment සාර්ථකයි! +${credits} Credits ලැබුණා.`);
+      };
+      payhere.onDismissed = function () { alert("Payment cancel කළා."); };
+      payhere.onError = function (error) { alert("Error: " + error); };
+      payhere.startPayment(payment);
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js");
+    }
+
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("installBtn");
+      btn.style.display = "block";
+      btn.onclick = async () => {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        btn.style.display = "none";
+      };
+    });
+  </script>
+</body>
+</html>
+
