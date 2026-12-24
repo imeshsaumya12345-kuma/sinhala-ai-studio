@@ -50,8 +50,69 @@
     <div class="card">
       <h3>Get More Credits</h3>
       <button class="btn-ad" onclick="watchRewardedAd()">📺 Watch Ad (+1 Credit)</button>
-      <button class="btn-buy" onclick="buyWithPayHere(5, 200)">💳 Buy 5 Credits — Rs. 200</button>
-      <button class="btn-buy" onclick="buyWithPayHere(15, 500)">💳 Buy 15 Credits — Rs. 500</button>
+      <button class="btn-buy" onclick="openBankBuyModal()">💳 Buy 5 Credits — Rs. 200</button>
+      <button class="btn-buy" onclick="openBankBuyModal()">💳 Buy 15 Credits — Rs. 500<!-- Bank Transfer + Redeem Credits Modal (HNB Galgamuwa - AMC Adikari) -->
+
+<script>
+  const WHATSAPP_NUMBER = "94761908558";
+
+  const TOPUP_CODES = {
+    "STUDIO50": 50,
+    "STUDIO120": 120,
+    "STUDIO300": 300
+  };
+
+  function openBankBuyModal() {
+    document.getElementById("bankBuyModal").style.display = "flex";
+  }
+
+  function closeBankBuyModal() {
+    document.getElementById("bankBuyModal").style.display = "none";
+  }
+
+  function copyAccNo() {
+    navigator.clipboard?.writeText("128020125100");
+    alert("Account Number (128020125100) copy වුණා!");
+  }
+
+  function sendReceiptWhatsApp() {
+    const [credits, amount] = document.getElementById("creditPackage").value.split("|");
+    const msg = encodeURIComponent(
+  `ආයුබෝවන්! Sinhala AI Studio Credits සඳහා Bank Transfer කළා.\n` +
+  `Package: Rs. ${amount} (${credits} Credits)\n` +
+  `Bank: HNB Galgamuwa (128020125100 - AMC Adikari)\n` +
+  `Slip photo එක මෙහි එවනවා. Redeem code එක එවන්න.`
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`, "_blank");
+  }
+
+  function redeemTopupCode() {
+    const input = document.getElementById("redeemCodeInput");
+    const status = document.getElementById("redeemStatus");
+    const code = (input.value || "").trim().toUpperCase();
+    const usedCodes = JSON.parse(localStorage.getItem("used_topup_codes") || "[]");
+
+    if (!TOPUP_CODES[code]) {
+      status.style.color = "#f87171";
+      status.textContent = "වලංගු නැති code එකක්.";
+      return;
+    }
+    if (usedCodes.includes(code)) {
+      status.style.color = "#f87171";
+      status.textContent = "මේ code එක දැනටමත් භාවිතා කරලා තියෙනවා.";
+      return;
+    }
+
+    const added = TOPUP_CODES[code];
+    extraCredits = Number(extraCredits || 0) + added;
+    if (typeof updateUI === "function") updateUI();
+    usedCodes.push(code);
+    localStorage.setItem("used_topup_codes", JSON.stringify(usedCodes));
+    input.value = "";
+    status.style.color = "#4ade80";
+    status.textContent = `සාර්ථකයි! +${added} Credits එකතු වුණා.`;
+  }
+</script>
     </div>
   </div>
 
@@ -148,7 +209,43 @@
         btn.style.display = "none";
       };
     });
-  </script>
+  </script><div id="bankBuyModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#18181b;color:#f4f4f5;border:1px solid #27272a;border-radius:16px;max-width:430px;width:100%;padding:20px;font-family:system-ui,sans-serif;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3 style="margin:0;font-size:18px;">Credits මිලදී ගන්න (Bank Transfer)</h3>
+      <button onclick="closeBankBuyModal()" style="background:none;border:none;color:#a1a1aa;font-size:22px;cursor:pointer;width:auto;padding:0;">&times;</button>
+    </div>
+
+    <div style="background:#09090b;border:1px solid #27272a;border-radius:12px;padding:12px;font-size:14px;line-height:1.7;margin-bottom:14px;">
+      <div><strong>Bank:</strong> HNB</div>
+      <div><strong>Branch:</strong> Galgamuwa</div>
+      <div><strong>Account Name:</strong> AMC Adikari</div>
+      <div><strong>Account No:</strong> 128020125100 <button onclick="copyAccNo()" style="margin-left:6px;padding:2px 8px;border-radius:6px;border:none;background:#27272a;color:#fff;cursor:pointer;font-size:12px;width:auto;">Copy</button></div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label style="display:block;font-size:13px;margin-bottom:6px;">Package තෝරන්න:</label>
+      <select id="creditPackage" style="width:100%;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid #27272a;">
+        <option value="50|500">Rs. 500 — 50 Credits</option>
+        <option value="120|1000">Rs. 1,000 — 120 Credits</option>
+        <option value="300|2200">Rs. 2,200 — 300 Credits</option>
+      </select>
+    </div>
+
+    <button onclick="sendReceiptWhatsApp()" style="width:100%;padding:11px;border:none;border-radius:10px;background:#25D366;color:#000;font-weight:700;cursor:pointer;margin-bottom:14px;">
+      WhatsApp එකට Slip / Receipt යවන්න (0761908558)
+    </button>
+
+    <div style="border-top:1px solid #27272a;padding-top:12px;">
+      <label style="display:block;font-size:13px;margin-bottom:6px;">Top-up / Redeem Code එක ඇතුළත් කරන්න:</label>
+      <div style="display:flex;gap:8px;">
+        <input id="redeemCodeInput" type="text" placeholder="උදා: STUDIO50" style="flex:1;padding:10px;border-radius:10px;background:#09090b;color:#fff;border:1px solid #27272a;text-transform:uppercase;" />
+        <button onclick="redeemTopupCode()" style="padding:10px 14px;border:none;border-radius:10px;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer;width:auto;">Apply</button>
+      </div>
+      <div id="redeemStatus" style="font-size:12px;margin-top:8px;color:#a78bfa;"></div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
 
